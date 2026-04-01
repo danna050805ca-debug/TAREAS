@@ -1,0 +1,484 @@
+---
+title: EJERCICIO GGPLOT 2
+author: Danna Camacho
+date: "2026-03-29"
+format:
+  html:
+    theme: 
+      light: flatly
+      dark: darkly
+    toc: true
+    toc_float: true
+    number-sections: true
+    code-fold: show
+    code-tools: true
+    code-copy: hover
+    code-overflow: wrap
+    embed-resources: true
+reference-location: margin
+lang : es
+---
+
+```{r}
+library(ggplot2)
+
+my_theme <- theme_minimal() +
+  theme(
+    plot.background = element_rect(fill = "#EAF4FB", color = NA),
+    panel.background = element_rect(fill = "#EAF4FB", color = NA),
+    plot.title = element_text(size = 16, face = "bold",
+                              color = "#1F4E79", hjust = 0.5),
+    axis.title = element_text(size = 12, face = "bold",
+                              color = "#1F4E79"),
+    axis.text = element_text(color = "#1F4E79")
+  )
+```
+
+# Exercise 1 — Students
+
+```{r}
+students <- data.frame(
+  id = 1:20,
+  hours_study = c(2,3,4,5,6,3,4,7,8,5,6,7,3,2,9,10,4,6,8,5),
+  score = c(50,55,65,70,75,60,66,80,85,72,74,78,58,52,90,95,67,76,88,73),
+  gender = rep(c("Male","Female"), 10),
+  major = rep(c("Engineering","Business","Arts","Science"), 5)
+)
+```
+
+## Scatter
+
+```{r}
+ggplot(students, aes(hours_study, score)) +
+  geom_point(size=4) +
+  labs(title="Hours Study vs Score") +
+  my_theme
+cat("
+**Interpretación:** Esta gráfica de dispersión muestra una relación positiva entre las horas de estudio y el puntaje obtenido. A medida que aumentan las horas de estudio, también aumenta la calificación.
+
+**Resultado:** Los estudiantes que estudian más horas tienden a obtener mejores resultados académicos.
+")
+```
+
+## Gender + Regression
+
+```{r}
+ggplot(students, aes(hours_study, score, color=gender)) +
+  geom_point(size=4) +
+  geom_smooth(method="lm", se=FALSE) +
+  labs(title="Performance by Gender") +
+  my_theme
+cat("
+**Interpretación:** Las líneas de regresión para ambos géneros presentan una tendencia ascendente. Esto significa que, a mayor tiempo de estudio, mejores son los puntajes.
+
+**Resultado:** El tiempo de estudio influye más en el rendimiento que el género.
+")
+```
+
+## Boxplot
+
+```{r}
+ggplot(students, aes(gender, score, fill=gender)) +
+  geom_boxplot() +
+  labs(title="Score Distribution by Gender") +
+  my_theme
+cat("
+**Interpretación:** Este diagrama de caja compara la distribución de los puntajes por género, mostrando la mediana, la variabilidad y los valores extremos.
+
+**Resultado:** Ambos géneros presentan un rendimiento académico similar.
+    ")
+```
+
+## Histogram
+
+```{r}
+ggplot(students, aes(score)) +
+  geom_histogram(bins=8, fill="#5DADE2") +
+  labs(title="Score Histogram") +
+  my_theme
+cat("
+**Interpretación:** El histograma muestra la frecuencia con la que aparecen los puntajes de los estudiantes.
+
+**Resultado:** La mayoría de los estudiantes obtuvo puntajes entre 65 y 80, lo que indica un rendimiento medio-alto.
+    ")
+```
+
+## Facets by Major
+
+```{r}
+ggplot(students, aes(hours_study, score, color=gender)) +
+  geom_point(size=3) +
+  facet_wrap(~major) +
+  labs(title="Study Performance by Major") +
+  my_theme
+cat("
+**Interpretación:** Esta gráfica compara el rendimiento académico según la carrera.
+
+**Resultado:** En todas las carreras se observa que a mayor tiempo de estudio, mejor es el puntaje.
+    ")
+```
+
+# Exercise 2 — Sales
+
+```{r}
+sales <- data.frame(
+  month = rep(month.abb[1:12], 4),
+  region = rep(c("North","South","East","West"), each = 12),
+  sales = c(
+    120,130,125,140,150,160,170,165,155,145,135,125,
+    100,110,105,120,130,135,140,138,132,125,118,110,
+    90,95,100,110,115,120,125,123,118,112,105,98,
+    80,85,88,95,100,105,110,108,102,97,90,85
+  ),
+  marketing_spend = c(
+    20,22,21,23,25,26,28,27,26,24,23,22,
+    18,19,18,20,22,23,24,23,22,21,20,19,
+    15,16,17,18,19,20,21,20,19,18,17,16,
+    12,13,14,15,16,17,18,17,16,15,14,13
+  )
+)
+```
+
+## Marketing vs Sales
+
+```{r}
+ggplot(sales, aes(marketing_spend, sales, color=region)) +
+  geom_point(size=4) +
+  geom_smooth(method="lm", se=FALSE) +
+  labs(title="Sales vs Marketing Investment") +
+  my_theme
+cat("
+**Interpretación:** Esta gráfica muestra una relación positiva entre la inversión en marketing y las ventas.
+
+**Resultado:** A mayor inversión en marketing, mayores ventas.
+    ")
+```
+
+## Monthly Sales
+
+```{r}
+ggplot(sales, aes(month, sales, group=region, color=region)) +
+  geom_line(size=1) +
+  geom_point() +
+  labs(title="Monthly Sales by Region") +
+  my_theme
+cat("
+**Interpretación:** Esta gráfica de líneas muestra la tendencia de ventas mensuales por región.
+
+**Resultado:** La región North presenta las ventas más altas durante el año.
+    ")
+```
+
+## Boxplot by Region
+
+```{r}
+ggplot(sales, aes(region, sales, fill=region)) +
+  geom_boxplot() +
+  labs(title="Sales Distribution by Region") +
+  my_theme
+cat("
+**Interpretación:** Esta gráfica compara la distribución de ventas entre las diferentes regiones.
+
+**Resultado:** Las regiones North y South muestran un mejor desempeño en ventas.
+    ")
+```
+
+## Marketing Histogram
+
+```{r}
+ggplot(sales, aes(marketing_spend)) +
+  geom_histogram(bins=10, fill="#48C9B0") +
+  labs(title="Marketing Spend Histogram") +
+  my_theme
+cat("
+**Interpretación:** El histograma presenta la frecuencia de los valores de inversión en marketing.
+
+**Resultado:** La empresa mantiene una inversión estable en valores medios.
+    ")
+```
+
+# Exercise 3 — Churn
+
+```{r}
+churn <- data.frame(
+  tenure = c(1,5,10,12,24,36,48,60,72,3,6,9,15,18,30,42,54,66,70,8),
+  monthly_charges = c(70,75,80,85,90,95,100,105,110,65,72,78,82,88,92,98,102,108,112,76),
+  churn = rep(c("Yes","No"), 10),
+  contract = rep(c("Month-to-month","One year","Two year","Month-to-month"),5),
+  internet_service = rep(c("DSL","Fiber optic","DSL","No"),5)
+)
+```
+
+## Tenure vs Charges
+
+```{r}
+ggplot(churn, aes(tenure, monthly_charges, color=churn)) +
+  geom_point(size=4) +
+  geom_smooth(method="lm") +
+  labs(title="Charges vs Tenure") +
+  my_theme
+cat("
+**Interpretación:** Esta gráfica relaciona la antigüedad del cliente con los cargos mensuales.
+
+**Resultado:** Los clientes con mayor permanencia suelen presentar cargos más altos.
+    ")
+```
+
+## Boxplot Churn
+
+```{r}
+ggplot(churn, aes(churn, monthly_charges, fill=churn)) +
+  geom_boxplot() +
+  labs(title="Monthly Charges by Churn") +
+  my_theme
+cat("
+**Interpretación:** Esta gráfica compara los cargos mensuales entre los clientes que permanecen y los que cancelan el servicio.
+
+**Resultado:** Los cargos altos pueden estar relacionados con la cancelación del servicio.
+    ")
+```
+
+## Density
+
+```{r}
+ggplot(churn, aes(monthly_charges, fill=churn)) +
+  geom_density(alpha=0.5) +
+  labs(title="Density of Charges") +
+  my_theme
+cat("
+**Interpretación:** Esta gráfica de densidad muestra la concentración de los cargos mensuales.
+
+**Resultado:** Permite identificar los rangos de precios más comunes entre los clientes.
+    ")
+```
+
+## Violin by Contract
+
+```{r}
+ggplot(churn, aes(contract, monthly_charges, fill=contract)) +
+  geom_violin() +
+  labs(title="Charges by Contract Type") +
+  my_theme
+cat("
+**Interpretación:** Esta gráfica compara los cargos mensuales según el tipo de contrato.
+
+**Resultado:** El tipo de contrato influye directamente en el valor pagado.
+    ")
+```
+
+## Facet by Internet
+
+```{r}
+ggplot(churn, aes(tenure, monthly_charges, color=churn)) +
+  geom_point(size=3) +
+  facet_wrap(~internet_service) +
+  labs(title="Charges by Internet Service") +
+  my_theme
+cat("
+**Interpretación:** Esta gráfica compara los cargos según el tipo de servicio de internet.
+
+**Resultado:** El servicio contratado influye en el costo mensual.
+    ")
+```
+
+\`
+
+```{r}
+library(ggplot2)
+library(readr)
+library(dplyr)
+
+my_theme <- theme_minimal() +
+  theme(
+    plot.background = element_rect(fill = "#EAF4FB", color = NA),
+    panel.background = element_rect(fill = "#EAF4FB", color = NA),
+    plot.title = element_text(size = 16, face = "bold",
+                              color = "#1F4E79", hjust = 0.5),
+    axis.title = element_text(size = 12, face = "bold",
+                              color = "#1F4E79"),
+    axis.text = element_text(color = "#1F4E79")
+  )
+```
+
+# Exercise 4 — Telco Customer Churn (Kaggle CSV)
+
+> Antes de ejecutar, descarga el archivo:\
+> **WA_Fn-UseC\_-Telco-Customer-Churn.csv** y colócalo en la misma carpeta del `.qmd`
+
+```{r}
+churn <- read_csv("WA_Fn-UseC_-Telco-Customer-Churn.csv")
+
+churn$Churn <- as.factor(churn$Churn)
+churn$Contract <- as.factor(churn$Contract)
+churn$InternetService <- as.factor(churn$InternetService)
+```
+
+## 1. Tenure Distribution
+
+```{r}
+ggplot(churn, aes(tenure)) +
+  geom_histogram(bins = 30, fill="#5DADE2") +
+  labs(title="Tenure Distribution") +
+  my_theme
+```
+
+## 2. Monthly Charges Distribution
+
+```{r}
+ggplot(churn, aes(MonthlyCharges)) +
+  geom_histogram(bins = 30, fill="#48C9B0") +
+  labs(title="Monthly Charges Distribution") +
+  my_theme
+```
+
+## 3. Total Charges Distribution
+
+```{r}
+ggplot(churn, aes(TotalCharges)) +
+  geom_histogram(bins = 30, fill="#AF7AC5") +
+  labs(title="Total Charges Distribution") +
+  my_theme
+```
+
+## 4. Churn Proportion
+
+```{r}
+ggplot(churn, aes(Churn, fill=Churn)) +
+  geom_bar() +
+  labs(title="Churn Proportion") +
+  my_theme
+```
+
+## 5. Boxplot Monthly Charges vs Churn
+
+```{r}
+ggplot(churn, aes(Churn, MonthlyCharges, fill=Churn)) +
+  geom_boxplot() +
+  labs(title="Monthly Charges by Churn") +
+  my_theme
+```
+
+## 6. Density Monthly Charges by Churn
+
+```{r}
+ggplot(churn, aes(MonthlyCharges, fill=Churn)) +
+  geom_density(alpha=0.4) +
+  labs(title="Density of Monthly Charges by Churn") +
+  my_theme
+```
+
+## 7. Churn by Contract
+
+```{r}
+ggplot(churn, aes(Contract, fill=Churn)) +
+  geom_bar(position="fill") +
+  labs(title="Churn by Contract Type") +
+  my_theme
+```
+
+## 8. Churn by Internet Service
+
+```{r}
+ggplot(churn, aes(InternetService, fill=Churn)) +
+  geom_bar(position="fill") +
+  labs(title="Churn by Internet Service") +
+  my_theme
+```
+
+## 9. Charges vs Tenure
+
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges)) +
+  geom_point(alpha=0.4) +
+  labs(title="Charges vs Tenure") +
+  my_theme
+```
+
+## 10. Charges vs Tenure Colored by Churn
+
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges, color=Churn)) +
+  geom_point(alpha=0.4) +
+  labs(title="Charges vs Tenure by Churn") +
+  my_theme
+```
+
+## 11. Regression Line
+
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges, color=Churn)) +
+  geom_point(alpha=0.4) +
+  geom_smooth(method="lm") +
+  labs(title="Regression: Charges vs Tenure") +
+  my_theme
+```
+
+## 12. Facet by Contract
+
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges)) +
+  geom_point(alpha=0.4) +
+  facet_wrap(~Contract) +
+  labs(title="Charges vs Tenure by Contract") +
+  my_theme
+```
+
+## 13. Facet by Internet Service
+
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges)) +
+  geom_point(alpha=0.4) +
+  facet_wrap(~InternetService) +
+  labs(title="Charges vs Tenure by Internet Service") +
+  my_theme
+```
+
+## 14. Bubble Plot
+
+```{r}
+ggplot(churn, aes(tenure, TotalCharges,
+                  size=MonthlyCharges,
+                  color=Churn)) +
+  geom_point(alpha=0.6) +
+  labs(title="Bubble Plot: Charges and Tenure") +
+  my_theme
+```
+
+## 15. Publication Style
+
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges, color=Churn)) +
+  geom_point(alpha=0.4) +
+  geom_smooth(se=FALSE) +
+  labs(title="Customer Churn Analysis",
+       x="Customer Tenure",
+       y="Monthly Charges") +
+  my_theme
+```
+
+```{r}
+library(ggplot2)
+library(readr)
+library(dplyr)
+
+my_theme <- theme_minimal() +
+  theme(
+    plot.background = element_rect(fill = "#EAF4FB", color = NA),
+    panel.background = element_rect(fill = "#EAF4FB", color = NA),
+    plot.title = element_text(size = 16, face = "bold",
+                              color = "#1F4E79", hjust = 0.5),
+    axis.title = element_text(size = 12, face = "bold",
+                              color = "#1F4E79"),
+    axis.text = element_text(color = "#1F4E79")
+  )
+```
+
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges, color=Churn)) +
+  geom_point(alpha=0.4) +
+  geom_smooth(se=FALSE) +
+  labs(title="Customer Churn Analysis",
+       x="Customer Tenure",
+       y="Monthly Charges") +
+  my_theme
+```

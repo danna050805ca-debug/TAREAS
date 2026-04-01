@@ -1,0 +1,199 @@
+---
+title: INTERVARIANZA E INTRAVARIANZA
+author: Danna Camacho
+date: "2026-03-29"
+format:
+  html:
+    theme: 
+      light: flatly
+      dark: darkly
+    toc: true
+    toc_float: true
+    number-sections: true
+    code-fold: show
+    code-tools: true
+    code-copy: hover
+    code-overflow: wrap
+    embed-resources: true
+reference-location: margin
+lang : es
+---
+
+## 1. INGRESO DE DATOS
+
+```{r}
+# Se definen los datos por grupo (momento del día)
+
+manana <- c(4.0, 3.5, 3.8, 3.6, 4.1)
+tarde  <- c(3.8, 3.5, 3.0, 2.9)
+noche  <- c(3.1, 2.5, 2.6)
+```
+
+## 2. TAMAÑO DE CADA GRUPO
+
+```{r}
+# length() cuenta cuántos datos hay en cada grupo
+
+n_manana <- length(manana)
+n_tarde  <- length(tarde)
+n_noche  <- length(noche)
+
+n_manana
+n_tarde
+n_noche
+```
+
+**Interpretación:**
+
+Nos dice cuántas observaciones hay en cada momento del día
+
+## 3. MEDIA (PROMEDIO)
+
+```{r}
+# mean() calcula el promedio de cada grupo
+
+media_manana <- mean(manana)
+media_tarde  <- mean(tarde)
+media_noche  <- mean(noche)
+
+media_manana
+media_tarde
+media_noche
+```
+
+**Interpretación:**
+
+. Representa el valor promedio en cada momento del día. . Permite comparar cuál grupo tiene valores más altos o bajos.
+
+## 4. VARIANZA (DISPERSIÓN)
+
+```{r}
+# var() mide qué tan dispersos están los datos respecto a la media
+
+var_manana <- var(manana)
+var_tarde  <- var(tarde)
+var_noche  <- var(noche)
+
+var_manana
+var_tarde
+var_noche
+```
+
+**Interpretación:**
+
+. Valores pequeños = datos muy similares entre sí . Valores grandes = datos más dispersos
+
+## 5. UNIÓN DE LOS DATOS
+
+```{r}
+datos <- c(manana, tarde, noche)
+
+grupo <- factor(c(rep("manana", n_manana),
+                  rep("tarde", n_tarde),
+                  rep("noche", n_noche)))
+```
+
+## 6. MEDIA GENERAL
+
+```{r}
+media_total <- mean(datos)
+media_total
+```
+
+**Interpretación:**
+
+Es el promedio de TODOS los datos combinados
+
+## 7. INTERVARIANZA (ENTRE GRUPOS)
+
+```{r}
+# Mide cuánto difieren las medias de cada grupo respecto a la media total
+
+SS_between <- n_manana*(media_manana - media_total)^2 +
+              n_tarde*(media_tarde - media_total)^2 +
+              n_noche*(media_noche - media_total)^2
+
+df_between <- 3 - 1
+MS_between <- SS_between / df_between
+
+SS_between
+MS_between
+```
+
+**Interpretación:**
+
+. Si este valor es grande → los grupos son diferentes entre sí
+
+## 8. INTRAVARIANZA (DENTRO DE GRUPOS)
+
+```{r}
+# Mide la variabilidad interna dentro de cada grupo
+
+SS_within <- sum((manana - media_manana)^2) +
+             sum((tarde  - media_tarde)^2) +
+             sum((noche  - media_noche)^2)
+
+df_within <- length(datos) - 3
+MS_within <- SS_within / df_within
+
+SS_within
+MS_within
+```
+
+**Interpretación:**
+
+Si este valor es pequeño → los datos dentro de cada grupo son consistentes
+
+## 9. ANOVA EN R
+
+```{r}
+anova <- aov(datos ~ grupo)
+summary(anova)
+```
+
+# Interpretación:
+
+# Si el p-value \< 0.05 → hay diferencias significativas entre grupos
+
+## 10. GRÁFICO CON COLORES
+
+```{r}
+boxplot(datos ~ grupo,
+        col = c("skyblue", "orange", "lightgreen"),
+        main = "Comparación por momento del día",
+        xlab = "Grupo",
+        ylab = "Valores")
+```
+
+**Interpretación:**
+
+. La altura de cada caja muestra la distribución . Permite ver diferencias visuales entre grupos
+
+## 11. GRÁFICO DE MEDIAS
+
+```{r}
+medias <- c(media_manana, media_tarde, media_noche)
+
+barplot(medias,
+        col = c("blue", "red", "green"),
+        names.arg = c("Mañana", "Tarde", "Noche"),
+        main = "Promedio por grupo",
+        ylab = "Media")
+```
+
+**Interpretación:**
+
+Muestra claramente cuál grupo tiene mayor promedio
+
+## 12. CONCLUSIÓN GENERAL
+
+```{r}
+# Si MS_between >> MS_within:
+# Significa que las diferencias entre grupos son más grandes
+# que la variación interna
+
+# En este caso:
+# - Mañana tiene valores más altos
+# - Noche tiene valores más bajos
+# - Sí hay diferencias entre los momentos del día
+```

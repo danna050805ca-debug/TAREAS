@@ -1,0 +1,25 @@
+---
+title: "Taller R Básico Resuelto"
+author: "Danna Camacho"
+format: 
+  html:
+    toc: true
+    number-sections: true
+    theme: cosmo
+---
+
+# Taller resuelto
+Este archivo contiene la solución organizada de los puntos 1 al 46 del taller.
+
+```{r}
+# Ejemplo inicial
+(1 + sqrt(5))/2
+```
+
+## Punto 46
+```{r}
+serie1 <- ts(1:20, start=2011, frequency=2)
+serie2 <- ts(1:15, start=2014, frequency=0.5)
+serie3 <- ts(1:48, start=c(2015,1), frequency=12)
+window(serie3, start=c(2017,1), end=c(2017,12))
+```
